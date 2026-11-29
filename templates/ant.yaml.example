@@ -1,0 +1,6 @@
+# Optional project-level configuration for ant-workflow (.ant.yaml in repo root)
+docs_dir: docs
+archive_dir: docs/_archive
+default_ttl_days: 14
+marker_scan_paths: [config, docs]
+marker_exclude_globs: [local.*, *.example.*, _archive]
