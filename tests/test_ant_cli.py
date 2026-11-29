@@ -94,6 +94,11 @@ class AntWorkflowCliTest(unittest.TestCase):
                 encoding="utf-8",
             )
 
+            # Verify docs/superpowers/plans/ dated files are excluded from pheromone scan by default
+            sp_plan = proj / "docs" / "superpowers" / "plans" / "2026-11-20-old-plan.md"
+            sp_plan.parent.mkdir(parents=True, exist_ok=True)
+            sp_plan.write_text("# Historical Plan\n- [ ] old step\n", encoding="utf-8")
+
             # 4. Sniff JSON & verify scope filtering + config drift without leaking secrets
             sniff_raw = self._run(proj, "sniff", "--json").stdout
             self.assertNotIn("super_secret_do_not_print", sniff_raw)

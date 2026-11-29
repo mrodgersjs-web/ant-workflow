@@ -81,6 +81,7 @@ def load_project_config(repo_root: Path) -> dict:
         "docs_dir": "docs",
         "archive_dir": "docs/_archive",
         "default_ttl_days": 14,
+        "pheromone_exclude_dirs": ["_archive", "superpowers", "plans", "plan"],
         "marker_scan_paths": ["config", "docs"],
         "marker_exclude_globs": ["local.*", "*.example.*", "_archive"],
         "config_pairs": [
@@ -92,7 +93,14 @@ def load_project_config(repo_root: Path) -> dict:
     ant_cfg = repo_root / ".ant.yaml"
     if ant_cfg.exists():
         parsed = parse_simple_kv_block(ant_cfg.read_text(encoding="utf-8"))
-        for k in ("docs_dir", "archive_dir", "default_ttl_days", "marker_scan_paths", "marker_exclude_globs"):
+        for k in (
+            "docs_dir",
+            "archive_dir",
+            "default_ttl_days",
+            "pheromone_exclude_dirs",
+            "marker_scan_paths",
+            "marker_exclude_globs",
+        ):
             if k in parsed and parsed[k] != []:
                 cfg[k] = parsed[k]
     return cfg
@@ -233,6 +241,7 @@ def scan_pheromones(repo_root: Path, cfg: dict, scope_filter: str | None = None,
     today = today or date.today()
     docs_root = repo_root / cfg["docs_dir"]
     archive_root = (repo_root / cfg["archive_dir"]).resolve()
+    excl_dirs = set(cfg.get("pheromone_exclude_dirs", ["_archive", "superpowers", "plans", "plan"]))
     default_ttl = int(cfg.get("default_ttl_days", 14))
     if not docs_root.exists():
         return []
@@ -243,7 +252,7 @@ def scan_pheromones(repo_root: Path, cfg: dict, scope_filter: str | None = None,
         if root_path == archive_root or archive_root in root_path.parents:
             dirs[:] = []
             continue
-        dirs[:] = [d for d in sorted(dirs) if not d.startswith(".") and d != "_archive"]
+        dirs[:] = [d for d in sorted(dirs) if not d.startswith(".") and d not in excl_dirs]
 
         for fn in sorted(files):
             if not fn.endswith(".md") or fn == "README.md":
